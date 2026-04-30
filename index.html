@@ -155,23 +155,17 @@
   <div class="scenario-content" id="scen-malc">
     <div class="card">
       <div class="info-box danger" style="margin-top:0">
-        <strong>Contexto:</strong> Falla técnica — dos de las tres antenas del dron quedaron
-        muy próximas entre sí tras un impacto leve. Sus ecuaciones son casi idénticas,
-        generando planos casi paralelos. El sistema es difícilmente invertible.
-        Este es el escenario más crítico: la localización puede fallar por metros o kilómetros.
+        <strong>Contexto:</strong> Turbulencia extrema — una ráfaga de viento en la cordillera impidió que el dron avanzara su ruta, provocando que tome dos mediciones consecutivas con apenas centímetros de diferencia espaciotemporal. Sus ecuaciones son casi idénticas, generando planos casi paralelos. Este es el escenario más crítico: el sistema pierde dominancia y la localización falla.
       </div>
       <div class="matrix-display">
         <span class="dim">A (mal condicionado) — κ(A) ≈ 1.8×10⁴ :</span><br><br>
         <span class="dim">[ </span><span class="val"> 4.000 &nbsp; 1.000 &nbsp; 1.000 </span><span class="dim">] [ x₁ ]   [</span><span class="val"> &nbsp;7.000 </span><span class="dim">]</span><br>
         <span class="dim">[ </span><span class="val"> 1.000 &nbsp; 5.000 &nbsp; 2.000 </span><span class="dim">] [ x₂ ] = [</span><span class="val"> &nbsp;16.00 </span><span class="dim">]</span><br>
         <span class="dim">[ </span><span class="val"> 1.001 &nbsp; 5.001 &nbsp; 2.001 </span><span class="dim">] [ x₃ ]   [</span><span class="val"> &nbsp;16.01 </span><span class="dim">]</span><br><br>
-        <span class="dim">La fila 3 ≈ fila 2 + perturbación ε. Sistema casi singular.</span>
+        <span class="dim">La lectura 3 ≈ lectura 2 + perturbación ε. Sistema casi singular.</span>
       </div>
       <p class="text2" style="margin-top:1rem;font-size:13px">
-        La tercera antena está casi en la misma posición que la segunda. Su ecuación
-        aporta casi nada de información nueva. Los métodos iterativos clásicos divergen.
-        Solo el <span class="highlight3">Gradiente Conjugado Precondicionado</span> puede manejarlo
-        con el precondicionador adecuado.
+        Al tomar dos lecturas desde casi el mismo punto, la tercera medición no aporta información nueva. Los métodos iterativos clásicos divergen al perder la dominancia diagonal. Solo el <span class="highlight3">Gradiente Conjugado Precondicionado</span> puede limpiar este error matemático.
       </p>
     </div>
   </div>
@@ -650,8 +644,37 @@
 <div class="section-divider"></div>
 
 
-<footer>
-  SAR-DRONE · Métodos Numéricos · UMSA 2026 · Sistema de Búsqueda y Rescate por Triangulación de Señal
+<footer class="main-footer">
+  <div class="footer-container">
+    <div class="footer-col">
+      <h4>ESTUDIANTE</h4>
+      <p>Joel Fernando Flores Choque</p>
+      <p>Carrera de Informática</p>
+    </div>
+
+    <div class="footer-col">
+      <h4>ACADÉMICO</h4>
+      <p>Métodos Numéricos</p>
+      <p>Univ. Mayor de San Andrés</p>
+      <p>Gestión 2026</p>
+    </div>
+
+    <div class="footer-col">
+      <h4>SISTEMA SAR-DRONE</h4>
+      <p>Triangulación de Señales</p>
+      <p>Búsqueda y Rescate (SAR)</p>
+    </div>
+
+    <div class="footer-col">
+      <h4>RECURSOS</h4>
+      <a href="informe_sar_drone.pdf" target="_blank" class="footer-link">📄 Informe Técnico (PDF)</a>
+      <a href="https://github.com/JoelFlC/sar-drone-mn.git" target="_blank" class="footer-link">💻 Repositorio en GitHub</a>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    SAR-DRONE · UMSA 2026 · Soluciones Numéricas para Emergencias de Montaña
+  </div>
 </footer>
 
 <script src="main.js"></script>
