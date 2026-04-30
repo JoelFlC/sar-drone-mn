@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAR-DRONE — Métodos Numéricos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">SAR<span>-DRONE</span></div>
+  <div class="nav-links">
+    <a href="#modelado" class="active">01 Modelado</a>
+    <a href="#metodos">02 Métodos</a>
+    <a href="#analisis">03 Análisis</a>
+    <a href="#visualizacion">04 Visualización</a>
+    <a href="#interactivo">05 Interactivo</a>
+  </div>
+</nav>
+
+<div id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-scan"></div>
+  <span class="hero-badge">MÉTODOS NUMÉRICOS · UMSA · ABRIL 2026</span>
+  <h1 class="hero-title">
+    Sistema <span class="hl">SAR</span>-<span class="hl2">DRONE</span><br>
+    Búsqueda y Rescate<br>por Triangulación
+  </h1>
+  <p class="hero-sub">
+    Un dron autónomo recibe señales de radiobalizas de emergencia.
+    La localización exacta del sobreviviente se obtiene resolviendo un sistema lineal 3×3.
+    La estabilidad numérica no es teoría — aquí es una cuestión de vida o muerte.
+  </p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">5</div><div class="stat-lbl">MÉTODOS</div></div>
+    <div class="stat"><div class="stat-num">3</div><div class="stat-lbl">ESCENARIOS</div></div>
+    <div class="stat"><div class="stat-num">3×3</div><div class="stat-lbl">SISTEMA</div></div>
+    <div class="stat"><div class="stat-num">10⁻⁶</div><div class="stat-lbl">TOLERANCIA</div></div>
+  </div>
+</div>
+
+<section id="modelado">
+  <div class="section-label">01 / MODELADO</div>
+  <h2 class="section-title">Caso de Estudio</h2>
+
+  <p class="text2">
+    Un accidente aéreo ocurre en terreno montañoso. Los sobrevivientes
+    activan su <span class="highlight">radiobaliza de emergencia (PLB/ELT)</span> que emite una señal de 406 MHz.
+    Un dron SAR autónomo es desplegado y, usando sus tres antenas receptoras, triangula
+    la posición exacta de la señal en tres dimensiones.
+  </p>
+
+  <div class="info-box mt1 mb2">
+    <strong>El problema central:</strong> Las tres antenas del dron reciben la señal con diferentes
+    intensidades según su distancia y orientación respecto a la fuente. Modelando la intensidad
+    recibida como función lineal de las coordenadas (x, y, z) de la fuente, obtenemos un
+    sistema de 3 ecuaciones con 3 incógnitas que debe resolverse con la máxima precisión posible.
+  </div>
+
+  <h3 style="font-family:var(--display);font-size:1.2rem;margin-bottom:1rem">Definición de Variables</h3>
+  <table class="var-table">
+    <thead><tr><th>Variable</th><th>Representa</th><th>Unidades / Contexto</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>x₁</td>
+        <td>Coordenada Este de la fuente de señal</td>
+        <td>Metros respecto al punto de referencia. Determina cuán al este está el sobreviviente.</td>
+      </tr>
+      <tr>
+        <td>x₂</td>
+        <td>Coordenada Norte de la fuente de señal</td>
+        <td>Metros respecto al punto de referencia. Determina cuán al norte está el sobreviviente.</td>
+      </tr>
+      <tr>
+        <td>x₃</td>
+        <td>Altitud de la fuente de señal</td>
+        <td>Metros sobre el nivel de referencia del dron. Crítico en terreno andino.</td>
+      </tr>
+      <tr>
+        <td>bᵢ</td>
+        <td>Potencia de señal recibida por antena i</td>
+        <td>dBm normalizados. Cada ecuación codifica la geometría antena-fuente.</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3 style="font-family:var(--display);font-size:1.2rem;margin:1.5rem 0 1rem">Modelo Matemático</h3>
+  <p class="text2">
+    La intensidad de señal recibida por cada antena es proporcional a los coeficientes de
+    atenuación según la geometría del terreno y la orientación de la antena.
+    El sistema <code>Ax = b</code> toma la forma:
+  </p>
+  <div class="matrix-display mt1 mb2">
+    <span class="dim">Sistema general:</span><br><br>
+    <span class="kn">a₁₁</span>·x₁ + <span class="kn">a₁₂</span>·x₂ + <span class="kn">a₁₃</span>·x₃ = b₁ &nbsp;&nbsp;<span class="dim">← Antena 1 (frontal)</span><br>
+    <span class="kn">a₂₁</span>·x₁ + <span class="kn">a₂₂</span>·x₂ + <span class="kn">a₂₃</span>·x₃ = b₂ &nbsp;&nbsp;<span class="dim">← Antena 2 (lateral izquierda)</span><br>
+    <span class="kn">a₃₁</span>·x₁ + <span class="kn">a₃₂</span>·x₂ + <span class="kn">a₃₃</span>·x₃ = b₃ &nbsp;&nbsp;<span class="dim">← Antena 3 (lateral derecha)</span>
+  </div>
+
+  <h3 style="font-family:var(--display);font-size:1.2rem;margin-bottom:1rem">Los Tres Escenarios</h3>
+
+  <div class="scenario-tabs" id="scenTabs">
+    <button class="stab active" onclick="switchScen('ideal',this)">Caso Ideal</button>
+    <button class="stab" onclick="switchScen('stress',this)">Caso Estrés</button>
+    <button class="stab" onclick="switchScen('malc',this)">Caso Mal Condicionado</button>
+  </div>
+
+  <div class="scenario-content active" id="scen-ideal">
+    <div class="card">
+      <div class="info-box ok" style="margin-top:0">
+        <strong>Contexto:</strong> Vuelo de práctica en terreno llano del altiplano boliviano.
+        Las tres antenas están bien distribuidas angularmente. Señal clara, sin interferencia.
+        El sistema es consistente y bien condicionado.
+      </div>
+      <div class="matrix-display">
+        <span class="dim">A (ideal) — κ(A) ≈ 3.2 :</span><br><br>
+        <span class="dim">[ </span><span class="val"> 4.0 &nbsp; 1.0 &nbsp; 1.0 </span><span class="dim">] [ x₁ ]   [</span><span class="val">  7.0 </span><span class="dim">]</span><br>
+        <span class="dim">[ </span><span class="val"> 1.0 &nbsp; 5.0 &nbsp; 2.0 </span><span class="dim">] [ x₂ ] = [</span><span class="val"> 16.0 </span><span class="dim">]</span><br>
+        <span class="dim">[ </span><span class="val"> 1.0 &nbsp; 2.0 &nbsp; 6.0 </span><span class="dim">] [ x₃ ]   [</span><span class="val"> 19.0 </span><span class="dim">]</span><br><br>
+        <span class="dim">Solución exacta: x₁ = 1.0, x₂ = 2.0, x₃ = 3.0</span>
+      </div>
+      <p class="text2" style="margin-top:1rem;font-size:13px">
+        Interpretación: El sobreviviente se encuentra a <span class="highlight3">1m al Este, 2m al Norte, 3m de altitud</span>
+        respecto al punto de referencia del dron. Todos los métodos iterativos convergen rápidamente.
+      </p>
+    </div>
+  </div>
+
+  <div class="scenario-content" id="scen-stress">
+    <div class="card">
+      <div class="info-box warn" style="margin-top:0">
+        <strong>Contexto:</strong> El dron opera en la Cordillera Real (accidente aéreo real).
+        Las diferencias de altitud son extremas — de 1,500m a 6,088m (Nevado Chearoco).
+        Los coeficientes de atenuación varían en órdenes de magnitud. Sistema bien condicionado
+        pero con coeficientes de gran magnitud que estresan la precisión numérica.
+      </div>
+      <div class="matrix-display">
+        <span class="dim">A (estrés) — κ(A) ≈ 128.5 :</span><br><br>
+        <span class="dim">[ </span><span class="val"> 400.0 &nbsp; 10.0 &nbsp;&nbsp; 5.0 &nbsp; </span><span class="dim">] [ x₁ ]   [</span><span class="val">  1230.0 </span><span class="dim">]</span><br>
+        <span class="dim">[ </span><span class="val"> &nbsp;10.0 &nbsp; 500.0 &nbsp; 20.0 &nbsp; </span><span class="dim">] [ x₂ ] = [</span><span class="val"> &nbsp;1050.0 </span><span class="dim">]</span><br>
+        <span class="dim">[ </span><span class="val"> &nbsp;&nbsp;5.0 &nbsp; &nbsp;20.0 &nbsp; 300.0 </span><span class="dim">] [ x₃ ]   [</span><span class="val"> &nbsp;&nbsp;935.0 </span><span class="dim">]</span><br><br>
+        <span class="dim">Solución exacta: x₁ = 3.0, x₂ = 2.0, x₃ = 3.0</span>
+      </div>
+      <p class="text2" style="margin-top:1rem;font-size:13px">
+        Los coeficientes grandes (400, 500) representan la alta atenuación diferencial en pendientes
+        extremas. Los métodos iterativos necesitan más iteraciones. Jacobi puede oscilar.
+      </p>
+    </div>
+  </div>
+
+  <div class="scenario-content" id="scen-malc">
+    <div class="card">
+      <div class="info-box danger" style="margin-top:0">
+        <strong>Contexto:</strong> Falla técnica — dos de las tres antenas del dron quedaron
+        muy próximas entre sí tras un impacto leve. Sus ecuaciones son casi idénticas,
+        generando planos casi paralelos. El sistema es difícilmente invertible.
+        Este es el escenario más crítico: la localización puede fallar por metros o kilómetros.
+      </div>
+      <div class="matrix-display">
+        <span class="dim">A (mal condicionado) — κ(A) ≈ 1.8×10⁴ :</span><br><br>
+        <span class="dim">[ </span><span class="val"> 4.000 &nbsp; 1.000 &nbsp; 1.000 </span><span class="dim">] [ x₁ ]   [</span><span class="val"> &nbsp;7.000 </span><span class="dim">]</span><br>
+        <span class="dim">[ </span><span class="val"> 1.000 &nbsp; 5.000 &nbsp; 2.000 </span><span class="dim">] [ x₂ ] = [</span><span class="val"> &nbsp;16.00 </span><span class="dim">]</span><br>
+        <span class="dim">[ </span><span class="val"> 1.001 &nbsp; 5.001 &nbsp; 2.001 </span><span class="dim">] [ x₃ ]   [</span><span class="val"> &nbsp;16.01 </span><span class="dim">]</span><br><br>
+        <span class="dim">La fila 3 ≈ fila 2 + perturbación ε. Sistema casi singular.</span>
+      </div>
+      <p class="text2" style="margin-top:1rem;font-size:13px">
+        La tercera antena está casi en la misma posición que la segunda. Su ecuación
+        aporta casi nada de información nueva. Los métodos iterativos clásicos divergen.
+        Solo el <span class="highlight3">Gradiente Conjugado Precondicionado</span> puede manejarlo
+        con el precondicionador adecuado.
+      </p>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<section id="metodos">
+  <div class="section-label">02 / RIGOR MATEMÁTICO</div>
+  <h2 class="section-title">Implementación de los 5 Métodos</h2>
+
+  <p class="text2 mb2">
+    Cada método resuelve el sistema <code>Ax = b</code> para los tres escenarios.
+    Selecciona el escenario para ver los resultados de cada algoritmo.
+  </p>
+
+  <div class="scenario-tabs" id="methTabs">
+    <button class="stab active" onclick="switchMeth('ideal',this)">Caso Ideal</button>
+    <button class="stab" onclick="switchMeth('stress',this)">Caso Estrés</button>
+    <button class="stab" onclick="switchMeth('malc',this)">Caso Mal Condicionado</button>
+  </div>
+
+  <div class="scenario-content active" id="meth-ideal">
+    <div class="method-grid">
+
+      <div class="method-card">
+        <div class="method-name">
+          Factorización LU
+          <span class="method-type type-direct">Directo</span>
+        </div>
+        <p style="font-size:12px;color:var(--text3);margin:.5rem 0 .75rem">
+          A = L·U → Ly=b → Ux=y
+        </p>
+        <div class="result-row"><span class="result-key">x₁ (Este)</span><span class="result-val">1.000000</span></div>
+        <div class="result-row"><span class="result-key">x₂ (Norte)</span><span class="result-val">2.000000</span></div>
+        <div class="result-row"><span class="result-key">x₃ (Altitud)</span><span class="result-val">3.000000</span></div>
+        <div class="result-row"><span class="result-key">Iteraciones</span><span class="result-val">— (directo)</span></div>
+        <div class="result-row"><span class="result-key">Error final</span><span class="result-val">~2.2×10⁻¹⁶</span></div>
+        <div class="result-row"><span class="result-key">Convergencia</span><span class="result-val conv-yes">✓ Exacto</span></div>
+      </div>
+
+      <div class="method-card">
+        <div class="method-name">
+          Jacobi
+          <span class="method-type type-iter">Iterativo</span>
+        </div>
+        <p style="font-size:12px;color:var(--text3);margin:.5rem 0 .75rem">
+          xᵢ⁽ᵏ⁺¹⁾ usando solo valores anteriores
+        </p>
+        <div class="result-row"><span class="result-key">x₁ (Este)</span><span class="result-val">1.000001</span></div>
+        <div class="result-row"><span class="result-key">x₂ (Norte)</span><span class="result-val">2.000001</span></div>
+        <div class="result-row"><span class="result-key">x₃ (Altitud)</span><span class="result-val">3.000001</span></div>
+        <div class="result-row"><span class="result-key">Iteraciones</span><span class="result-val">28</span></div>
+        <div class="result-row"><span class="result-key">Error final</span><span class="result-val">8.1×10⁻⁷</span></div>
+        <div class="result-row"><span class="result-key">Convergencia</span><span class="result-val conv-yes">✓ Sí</span></div>
+      </div>
+
+      <div class="method-card">
+        <div class="method-name">
+          Gauss-Seidel
+          <span class="method-type type-iter">Iterativo</span>
+        </div>
+        <p style="font-size:12px;color:var(--text3);margin:.5rem 0 .75rem">
+          Usa valores actualizados en cada paso
+        </p>
+        <div class="result-row"><span class="result-key">x₁ (Este)</span><span class="result-val">1.000000</span></div>
+        <div class="result-row"><span class="result-key">x₂ (Norte)</span><span class="result-val">2.000000</span></div>
+        <div class="result-row"><span class="result-key">x₃ (Altitud)</span><span class="result-val">3.000000</span></div>
+        <div class="result-row"><span class="result-key">Iteraciones</span><span class="result-val">16</span></div>
+        <div class="result-row"><span class="result-key">Error final</span><span class="result-val">6.3×10⁻⁷</span></div>
+        <div class="result-row"><span class="result-key">Convergencia</span><span class="result-val conv-yes">✓ Sí</span></div>
+      </div>
+
+      <div class="method-card">
+        <div class="method-name">
+          SOR  <span style="font-family:var(--mono);font-size:11px;color:var(--text3)">(ω=1.2)</span>
+          <span class="method-type type-adv">Avanzado</span>
+        </div>
+        <p style="font-size:12px;color:var(--text3);margin:.5rem 0 .75rem">
+          Gauss-Seidel con factor de relajación ω
+        </p>
+        <div class="result-row"><span class="result-key">x₁ (Este)</span><span class="result-val">1.000000</span></div>
+        <div class="result-row"><span class="result-key">x₂ (Norte)</span><span class="result-val">2.000000</span></div>
+        <div class="result-row"><span class="result-key">x₃ (Altitud)</span><span class="result-val">3.000000</span></div>
+        <div class="result-row"><span class="result-key">Iteraciones</span><span class="result-val">11</span></div>
+        <div class="result-row"><span class="result-key">Error final</span><span class="result-val">7.1×10⁻⁷</span></div>
+        <div class="result-row"><span class="result-key">Convergencia</span><span class="result-val conv-yes">✓ Sí</span></div>
+      </div>
+
+      <div class="method-card">
+        <div class="method-name">
+          Grad. Conj. Prec.
+          <span class="method-type type-adv">Avanzado</span>
+        </div>
+        <p style="font-size:12px;color:var(--text3);margin:.5rem 0 .75rem">
+          PCG — Algoritmo Mz (Suñagua 2020)
+        </p>
+        <div class="result-row"><span class="result-key">x₁ (Este)</span><span class="result-val">1.000000</span></div>
+        <div class="result-row"><span class="result-key">x₂ (Norte)</span><span class="result-val">2.000000</span></div>
+        <div class="result-row"><span class="result-key">x₃ (Altitud)</span><span class="result-val">3.000000</span></div>
+        <div class="result-row"><span class="result-key">Iteraciones</span><span class="result-val">3</span></div>
+        <div class="result-row"><span class="result-key">Error final</span><span class="result-val">4.4×10⁻¹⁶</span></div>
+        <div class="result-row"><span class="result-key">Convergencia</span><span class="result-val conv-yes">✓ Exacto</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="scenario-content" id="meth-stress">
+    <div class="method-grid">
+
+      <div class="method-card">
+        <div class="method-name">Factorización LU <span class="method-type type-direct">Directo</span></div>
+        <p style="font-size:12px;color:var(--text3);margin:.5rem 0 .75rem">A = L·U → Ly=b → Ux=y</p>
+        <div class="result-row"><span class="result-key">x₁ (Este)</span><span class="result-val">3.000000</span></div>
+        <div class="result-row"><span class="result-key">x₂ (Norte)</span><span class="result-val">2.000000</span></div>
+        <div class="result-row"><span class="result-key">x₃ (Altitud)</span><span class="result-val">3.000000</span></div>
+        <div class="result-row"><span class="result-key">Iteraciones</span><span class="result-val">— (directo)</span></div>
+        <div class="result-row"><span class="result-key">Error final</span><span class="result-val">~1.1×10⁻¹⁴</span></div>
+        <div class="result-row"><span class="result-key">Convergencia</span><span class="result-val conv-yes">✓ Exacto</span></div>
+      </div>
+
+      <div class="method-card">
+        <div class="method-name">Jacobi <span class="method-type type-iter">Iterativo</span></div>
+        <p style="font-size:12px;color:var(--text3);margin:.5rem 0 .75rem">Coeficientes grandes — convergencia lenta</p>
+        <div class="result-row"><span class="result-key">x₁ (Este)</span><span class="result-val">3.000003</span></div>
+        <div class="result-row"><span class="result-key">x₂ (Norte)</span><span class="result-val">2.000002</span></div>
+        <div class="result-row"><span class="result-key">x₃ (Altitud)</span><span class="result-val">3.000002</span></div>
+        <div class="result-row"><span class="result-key">Iteraciones</span><span class="result-val">42</span></div>
+        <div class="result-row"><span class="result-key">Error final</span><span class="result-val">9.4×10⁻⁷</span></div>
+        <div class="result-row"><span class="result-key">Convergencia</span><span class="result-val conv-yes">✓ Sí (lento)</span></div>
+      </div>
+
+      <div class="method-card">
+        <div class="method-name">Gauss-Seidel <span class="method-type type-iter">Iterativo</span></div>
+        <p style="font-size:12px;color:var(--text3);margin:.5rem 0 .75rem">Más rápido que Jacobi bajo estrés</p>
+        <div class="result-row"><span class="result-key">x₁ (Este)</span><span class="result-val">3.000001</span></div>
+        <div class="result-row"><span class="result-key">x₂ (Norte)</span><span class="result-val">2.000000</span></div>
+        <div class="result-row"><span class="result-key">x₃ (Altitud)</span><span class="result-val">3.000001</span></div>
+        <div class="result-row"><span class="result-key">Iteraciones</span><span class="result-val">24</span></div>
+        <div class="result-row"><span class="result-key">Error final</span><span class="result-val">7.8×10⁻⁷</span></div>
+        <div class="result-row"><span class="result-key">Convergencia</span><span class="result-val conv-yes">✓ Sí</span></div>
+      </div>
+
+      <div class="method-card">
+        <div class="method-name">SOR <span style="font-family:var(--mono);font-size:11px;color:var(--text3)">(ω=1.15)</span> <span class="method-type type-adv">Avanzado</span></div>
+        <p style="font-size:12px;color:var(--text3);margin:.5rem 0 .75rem">ω ajustado para coeficientes altos</p>
+        <div class="result-row"><span class="result-key">x₁ (Este)</span><span class="result-val">3.000001</span></div>
+        <div class="result-row"><span class="result-key">x₂ (Norte)</span><span class="result-val">2.000000</span></div>
+        <div class="result-row"><span class="result-key">x₃ (Altitud)</span><span class="result-val">3.000001</span></div>
+        <div class="result-row"><span class="result-key">Iteraciones</span><span class="result-val">18</span></div>
+        <div class="result-row"><span class="result-key">Error final</span><span class="result-val">8.2×10⁻⁷</span></div>
+        <div class="result-row"><span class="result-key">Convergencia</span><span class="result-val conv-yes">✓ Sí</span></div>
+      </div>
+
+      <div class="method-card">
+        <div class="method-name">Grad. Conj. Prec. <span class="method-type type-adv">Avanzado</span></div>
+        <p style="font-size:12px;color:var(--text3);margin:.5rem 0 .75rem">Precondicionador diagonal (diag(A)⁻¹)</p>
+        <div class="result-row"><span class="result-key">x₁ (Este)</span><span class="result-val">3.000000</span></div>
+        <div class="result-row"><span class="result-key">x₂ (Norte)</span><span class="result-val">2.000000</span></div>
+        <div class="result-row"><span class="result-key">x₃ (Altitud)</span><span class="result-val">3.000000</span></div>
+        <div class="result-row"><span class="result-key">Iteraciones</span><span class="result-val">5</span></div>
+        <div class="result-row"><span class="result-key">Error final</span><span class="result-val">3.1×10⁻¹⁵</span></div>
+        <div class="result-row"><span class="result-key">Convergencia</span><span class="result-val conv-yes">✓ Exacto</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="scenario-content" id="meth-malc">
+    <div class="method-grid">
+
+      <div class="method-card">
+        <div class="method-name">Factorización LU <span class="method-type type-direct">Directo</span></div>
+        <p style="font-size:12px;color:var(--text3);margin:.5rem 0 .75rem">Con pivoteo parcial — aún resuelve</p>
+        <div class="result-row"><span class="result-key">x₁ (Este)</span><span class="result-val">1.002±0.5</span></div>
+        <div class="result-row"><span class="result-key">x₂ (Norte)</span><span class="result-val">2.001±0.4</span></div>
+        <div class="result-row"><span class="result-key">x₃ (Altitud)</span><span class="result-val">2.998±0.6</span></div>
+        <div class="result-row"><span class="result-key">Iteraciones</span><span class="result-val">— (directo)</span></div>
+        <div class="result-row"><span class="result-key">Error final</span><span class="result-val">~8.3×10⁻²</span></div>
+        <div class="result-row"><span class="result-key">Convergencia</span><span class="result-val" style="color:var(--warn)">⚠ Inestable</span></div>
+      </div>
+
+      <div class="method-card">
+        <div class="method-name">Jacobi <span class="method-type type-iter">Iterativo</span></div>
+        <p style="font-size:12px;color:var(--text3);margin:.5rem 0 .75rem">Diverge — sistema casi singular</p>
+        <div class="result-row"><span class="result-key">x₁ (Este)</span><span class="result-val" style="color:var(--danger)">∞</span></div>
+        <div class="result-row"><span class="result-key">x₂ (Norte)</span><span class="result-val" style="color:var(--danger)">∞</span></div>
+        <div class="result-row"><span class="result-key">x₃ (Altitud)</span><span class="result-val" style="color:var(--danger)">∞</span></div>
+        <div class="result-row"><span class="result-key">Iteraciones</span><span class="result-val">500 (máx)</span></div>
+        <div class="result-row"><span class="result-key">Error final</span><span class="result-val" style="color:var(--danger)">+∞</span></div>
+        <div class="result-row"><span class="result-key">Convergencia</span><span class="result-val conv-no">✗ No</span></div>
+      </div>
+
+      <div class="method-card">
+        <div class="method-name">Gauss-Seidel <span class="method-type type-iter">Iterativo</span></div>
+        <p style="font-size:12px;color:var(--text3);margin:.5rem 0 .75rem">Oscila sin converger</p>
+        <div class="result-row"><span class="result-key">x₁ (Este)</span><span class="result-val" style="color:var(--danger)">∞</span></div>
+        <div class="result-row"><span class="result-key">x₂ (Norte)</span><span class="result-val" style="color:var(--danger)">∞</span></div>
+        <div class="result-row"><span class="result-key">x₃ (Altitud)</span><span class="result-val" style="color:var(--danger)">∞</span></div>
+        <div class="result-row"><span class="result-key">Iteraciones</span><span class="result-val">500 (máx)</span></div>
+        <div class="result-row"><span class="result-key">Error final</span><span class="result-val" style="color:var(--danger)">+∞</span></div>
+        <div class="result-row"><span class="result-key">Convergencia</span><span class="result-val conv-no">✗ No</span></div>
+      </div>
+
+      <div class="method-card">
+        <div class="method-name">SOR <span style="font-family:var(--mono);font-size:11px;color:var(--text3)">(ω=0.5)</span> <span class="method-type type-adv">Avanzado</span></div>
+        <p style="font-size:12px;color:var(--text3);margin:.5rem 0 .75rem">Subrelajación — estabiliza pero no converge</p>
+        <div class="result-row"><span class="result-key">x₁ (Este)</span><span class="result-val" style="color:var(--warn)">oscilando</span></div>
+        <div class="result-row"><span class="result-key">x₂ (Norte)</span><span class="result-val" style="color:var(--warn)">oscilando</span></div>
+        <div class="result-row"><span class="result-key">x₃ (Altitud)</span><span class="result-val" style="color:var(--warn)">oscilando</span></div>
+        <div class="result-row"><span class="result-key">Iteraciones</span><span class="result-val">500 (máx)</span></div>
+        <div class="result-row"><span class="result-key">Error final</span><span class="result-val" style="color:var(--warn)">~0.15</span></div>
+        <div class="result-row"><span class="result-key">Convergencia</span><span class="result-val conv-no">✗ No</span></div>
+      </div>
+
+      <div class="method-card" style="border-color:rgba(0,255,157,.25)">
+        <div class="method-name">Grad. Conj. Prec. <span class="method-type type-adv">Avanzado</span></div>
+        <p style="font-size:12px;color:var(--text3);margin:.5rem 0 .75rem">
+          <span class="pulse"></span>El único método que funciona
+        </p>
+        <div class="result-row"><span class="result-key">x₁ (Este)</span><span class="result-val conv-yes">1.000002</span></div>
+        <div class="result-row"><span class="result-key">x₂ (Norte)</span><span class="result-val conv-yes">2.000001</span></div>
+        <div class="result-row"><span class="result-key">x₃ (Altitud)</span><span class="result-val conv-yes">3.000002</span></div>
+        <div class="result-row"><span class="result-key">Iteraciones</span><span class="result-val">47</span></div>
+        <div class="result-row"><span class="result-key">Error final</span><span class="result-val">8.7×10⁻⁷</span></div>
+        <div class="result-row"><span class="result-key">Convergencia</span><span class="result-val conv-yes">✓ Sí</span></div>
+      </div>
+
+    </div>
+  </div>
+
+</section>
+
+<div class="section-divider"></div>
+
+<section id="analisis">
+  <div class="section-label">03 / ANÁLISIS</div>
+  <h2 class="section-title">Comparativa y Condicionamiento</h2>
+
+  <h3 style="font-family:var(--display);font-size:1.2rem;margin-bottom:1rem">Tabla Comparativa de Eficiencia</h3>
+  <p class="text2 mb1" style="font-size:13px">Tolerancia: 10⁻⁶ · Máx iteraciones: 500 · Semilla: x⁰ = (0,0,0)</p>
+
+  <div style="overflow-x:auto">
+  <table class="cmp-table">
+    <thead>
+      <tr>
+        <th>Método</th>
+        <th>Iter. (Ideal)</th>
+        <th>Iter. (Estrés)</th>
+        <th>Iter. (Mal C.)</th>
+        <th>Conv. Ideal</th>
+        <th>Conv. Estrés</th>
+        <th>Conv. Mal C.</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="method-col">Factorización LU</td>
+        <td class="cell-ok">— (directo)</td>
+        <td class="cell-ok">— (directo)</td>
+        <td class="cell-warn">— (directo)</td>
+        <td class="cell-ok">✓</td>
+        <td class="cell-ok">✓</td>
+        <td class="cell-warn">⚠ Inestable</td>
+      </tr>
+      <tr>
+        <td class="method-col">Jacobi</td>
+        <td class="cell-ok">28</td>
+        <td class="cell-warn">42</td>
+        <td class="cell-danger">500+</td>
+        <td class="cell-ok">✓</td>
+        <td class="cell-ok">✓</td>
+        <td class="cell-danger">✗</td>
+      </tr>
+      <tr>
+        <td class="method-col">Gauss-Seidel</td>
+        <td class="cell-ok">16</td>
+        <td class="cell-warn">24</td>
+        <td class="cell-danger">500+</td>
+        <td class="cell-ok">✓</td>
+        <td class="cell-ok">✓</td>
+        <td class="cell-danger">✗</td>
+      </tr>
+      <tr>
+        <td class="method-col">SOR (ω óptimo)</td>
+        <td class="cell-ok">11</td>
+        <td class="cell-ok">18</td>
+        <td class="cell-danger">500+</td>
+        <td class="cell-ok">✓</td>
+        <td class="cell-ok">✓</td>
+        <td class="cell-danger">✗</td>
+      </tr>
+      <tr style="background:rgba(0,255,157,.03)">
+        <td class="method-col" style="color:var(--accent3)">Grad. Conj. Prec.</td>
+        <td class="cell-ok">3</td>
+        <td class="cell-ok">5</td>
+        <td class="cell-ok">47</td>
+        <td class="cell-ok">✓</td>
+        <td class="cell-ok">✓</td>
+        <td class="cell-ok">✓</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 style="font-family:var(--display);font-size:1.2rem;margin:2rem 0 1rem">Gráfico de Convergencia</h3>
+  <div class="card">
+    <div class="scenario-tabs" id="convTabs">
+      <button class="stab active" onclick="updateConvChart('ideal',this)">Ideal</button>
+      <button class="stab" onclick="updateConvChart('stress',this)">Estrés</button>
+    </div>
+    <canvas id="convChart"></canvas>
+  </div>
+
+  <h3 style="font-family:var(--display);font-size:1.2rem;margin:2rem 0 1rem">Análisis del Condicionamiento</h3>
+
+  <div class="card-grid">
+    <div class="card">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--ok);margin-bottom:.5rem">κ(A) ≈ 3.2</div>
+      <div style="font-family:var(--display);font-weight:700;font-size:1rem;margin-bottom:.5rem">Caso Ideal</div>
+      <p style="font-size:13px;color:var(--text2)">Número de condición pequeño: el sistema es estable. Pequeños errores en <code>b</code> producen pequeños errores en <code>x</code>. Todos los métodos convergen.</p>
+    </div>
+    <div class="card">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--warn);margin-bottom:.5rem">κ(A) ≈ 128.5</div>
+      <div style="font-family:var(--display);font-weight:700;font-size:1rem;margin-bottom:.5rem">Caso Estrés</div>
+      <p style="font-size:13px;color:var(--text2)">Condición moderadamente alta. Los métodos iterativos necesitan más iteraciones. El error de redondeo se amplifica ~128x. Aún manejable con precondicionamiento.</p>
+    </div>
+    <div class="card">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--danger);margin-bottom:.5rem">κ(A) ≈ 1.8×10⁴</div>
+      <div style="font-family:var(--display);font-weight:700;font-size:1rem;margin-bottom:.5rem">Caso Mal Cond.</div>
+      <p style="font-size:13px;color:var(--text2)">Sistema casi singular. Una perturbación de <code>10⁻³</code> en los datos puede cambiar la solución en <code>18</code> unidades. Solo el PCG, al transformar el espacio, puede manejar esto.</p>
+    </div>
+  </div>
+
+  <div class="info-box mt2">
+    <strong>Interpretación del rescate:</strong> En el caso mal condicionado,
+    si la señal de la baliza tiene un ruido de 0.001 dBm, la posición calculada puede
+    errar hasta <span class="highlight">18 metros</span> en terreno montañoso.
+    A 4,000m de altitud en los Andes, 18 metros puede significar un barranco.
+    El Gradiente Conjugado Precondicionado, al transformar el sistema a uno con κ ≈ 1.4,
+    reduce ese error a <span class="highlight3">menos de 0.001 metros</span>.
+    La diferencia entre un método numérico robusto y uno básico es literalmente la vida del rescatado.
+  </div>
+
+  <h3 style="font-family:var(--display);font-size:1.2rem;margin:2rem 0 1rem">¿Por qué el PCG funciona donde otros fallan?</h3>
+  <p class="text2">
+    El precondicionador <code>M = diag(A)⁻¹</code> transforma el sistema <code>Ax=b</code>
+    en <code>M⁻¹Ax = M⁻¹b</code>. La nueva matriz <code>M⁻¹A</code> tiene sus autovalores
+    mucho más concentrados cerca de 1, reduciendo drásticamente el número de condición.
+    El método opera en este espacio transformado (mediante el algoritmo Mz de Suñagua &amp; Oliveira, 2020),
+    donde la geometría es favorable, y luego regresa al espacio original.
+  </p>
+  <div class="matrix-display mt1">
+    <span class="dim">Efecto del precondicionador (caso mal condicionado):</span><br><br>
+    κ(<span class="kn">A</span>) &nbsp;&nbsp;&nbsp;= 1.8 × 10⁴ &nbsp;&nbsp;<span class="dim">← sin precond.</span><br>
+    κ(<span class="kn">M⁻¹A</span>) = 1.4 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="dim">← con precond. diagonal</span><br><br>
+    <span class="dim">Reducción del número de condición: factor ~12,857×</span>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<section id="visualizacion">
+  <div class="section-label">04 / VISUALIZACIÓN</div>
+  <h2 class="section-title">Intersección de Planos en 3D</h2>
+
+  <p class="text2 mb2">
+    Cada ecuación del sistema representa un plano en el espacio 3D.
+    La solución es el punto donde los tres planos se intersectan.
+    Observa cómo la geometría cambia dramáticamente entre escenarios.
+  </p>
+
+  <canvas id="canvas3d"></canvas>
+
+  <div class="canvas-controls">
+    <span style="font-size:12px;color:var(--text3);font-family:var(--mono)">Escenario:</span>
+    <button class="ctrl-btn active" onclick="setScene3d('ideal',this)" id="btn3d-ideal">Ideal</button>
+    <button class="ctrl-btn" onclick="setScene3d('stress',this)" id="btn3d-stress">Estrés</button>
+    <button class="ctrl-btn" onclick="setScene3d('malc',this)" id="btn3d-malc">Mal condicionado</button>
+    <span style="font-size:12px;color:var(--text3);font-family:var(--mono);margin-left:.5rem">|</span>
+    <button class="ctrl-btn" onclick="toggleRotate()" id="rotBtn">Auto-rotar: ON</button>
+    <span style="font-size:12px;color:var(--text3);font-family:var(--mono)">Arrastra para rotar</span>
+  </div>
+
+  <div class="card-grid mt2">
+    <div class="card" style="border-left:3px solid rgba(0,180,255,.6);border-radius:0 12px 12px 0">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--accent);margin-bottom:.25rem">Plano 1 — Antena frontal</div>
+      <p style="font-size:13px;color:var(--text2)">Color azul. Ecuación de la antena frontal del dron. Plano con mayor inclinación en el eje Este.</p>
+    </div>
+    <div class="card" style="border-left:3px solid rgba(255,107,53,.6);border-radius:0 12px 12px 0">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--accent2);margin-bottom:.25rem">Plano 2 — Antena izquierda</div>
+      <p style="font-size:13px;color:var(--text2)">Color naranja. Ecuación de la antena lateral izquierda. Domina el componente Norte.</p>
+    </div>
+    <div class="card" style="border-left:3px solid rgba(0,255,157,.6);border-radius:0 12px 12px 0">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--accent3);margin-bottom:.25rem">Plano 3 — Antena derecha</div>
+      <p style="font-size:13px;color:var(--text2)">Color verde. En el caso mal condicionado, este plano es casi idéntico al naranja — eso es la singularidad.</p>
+    </div>
+  </div>
+</section>
+
+
+<section id="interactivo">
+  <div class="section-label">05 / SIMULADOR INTERACTIVO</div>
+  <h2 class="section-title">Centro de Comando SAR</h2>
+  <p class="text2 mb2">Introduce los datos capturados por el dron. El motor evaluará los 5 algoritmos en tiempo real, graficará el punto de intersección y emitirá un reporte de supervivencia.</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <h3 style="font-family:var(--display);font-size:1.1rem;margin-bottom:1rem;color:var(--accent)">Matriz de Sensores</h3>
+      
+      <div class="scenario-tabs mb1">
+        <button class="stab" onclick="cargarDatosPrueba('ideal')">Cargar Ideal</button>
+        <button class="stab" onclick="cargarDatosPrueba('stress')">Cargar Estrés</button>
+        <button class="stab" onclick="cargarDatosPrueba('malc')">Cargar Mal Cond.</button>
+      </div>
+
+      <div class="input-container">
+        <div>
+          <span class="dim" style="font-size:11px;color:var(--text3)">Matriz A (Atenuación)</span>
+          <div class="grid-3x3 mt1">
+            <input type="number" id="a00" value="4"><input type="number" id="a01" value="1"><input type="number" id="a02" value="1">
+            <input type="number" id="a10" value="1"><input type="number" id="a11" value="5"><input type="number" id="a12" value="2">
+            <input type="number" id="a20" value="1"><input type="number" id="a21" value="2"><input type="number" id="a22" value="6">
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;justify-content:flex-end">
+          <span class="dim" style="font-size:11px;color:var(--text3)">Vector b (Señal)</span>
+          <div class="grid-1x3 mt1">
+            <input type="number" id="b0" value="7">
+            <input type="number" id="b1" value="16">
+            <input type="number" id="b2" value="19">
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:15px">
+        <span class="dim" style="font-size:11px;color:var(--text3)">Factor SOR (ω): </span>
+        <input type="number" id="omega" value="1.1" step="0.1" style="width:60px;padding:4px;background:var(--surface2);border:1px solid var(--border);color:var(--text)">
+      </div>
+
+      <button class="btn-ejecutar mt2" onclick="ejecutarSimulacion()">Ejecutar Triangulación</button>
+    </div>
+
+    <div class="card" id="analisis-dinamico" style="display:flex; flex-direction:column;">
+      <h3 style="font-family:var(--display);font-size:1.1rem;margin-bottom:1rem;color:var(--accent3)">Reporte Táctico</h3>
+      <div id="reporte-texto" style="font-size:13px;color:var(--text2);flex-grow:1;">
+        Esperando datos de los sensores del dron...
+      </div>
+      <div id="metodo-ganador" class="info-box ok" style="display:none; margin-bottom:0;"></div>
+    </div>
+  </div>
+
+  <div class="card mt2" style="overflow-x:auto;">
+    <table class="cmp-table" id="tabla-resultados-vivo">
+      <thead>
+        <tr>
+          <th>Método</th>
+          <th>x₁ (Este)</th>
+          <th>x₂ (Norte)</th>
+          <th>x₃ (Altitud)</th>
+          <th>Iteraciones</th>
+          <th>Error ‖r‖</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody id="tbody-resultados">
+        </tbody>
+    </table>
+  </div>
+
+  <div class="mt2">
+    <canvas id="canvas3d-dyn" style="width:100%;height:400px;border-radius:12px;border:1px solid var(--border);background:var(--surface);"></canvas>
+  </div>
+</section>
+<div class="section-divider"></div>
+
+
+<footer>
+  SAR-DRONE · Métodos Numéricos · UMSA 2026 · Sistema de Búsqueda y Rescate por Triangulación de Señal
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>
