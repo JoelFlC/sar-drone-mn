@@ -111,21 +111,21 @@
 
   <div class="scenario-content active" id="scen-ideal">
     <div class="card">
-      <div class="info-box ok" style="margin-top:0">
-        <strong>Contexto:</strong> Vuelo de práctica en terreno llano del altiplano boliviano.
-        Las tres antenas están bien distribuidas angularmente. Señal clara, sin interferencia.
-        El sistema es consistente y bien condicionado.
+      <div class="info-box warn" style="margin-top:0">
+        <strong>Contexto:</strong> El dron opera en la Cordillera Real (accidente aéreo real).
+        Las diferencias de altitud son extremas. Los coeficientes de atenuación son gigantescos 
+        y debilitan la dominancia de la diagonal, estresando la velocidad de convergencia de la CPU.
       </div>
       <div class="matrix-display">
-        <span class="dim">A (ideal) — κ(A) ≈ 3.2 :</span><br><br>
-        <span class="dim">[ </span><span class="val"> 4.0 &nbsp; 1.0 &nbsp; 1.0 </span><span class="dim">] [ x₁ ]   [</span><span class="val">  7.0 </span><span class="dim">]</span><br>
-        <span class="dim">[ </span><span class="val"> 1.0 &nbsp; 5.0 &nbsp; 2.0 </span><span class="dim">] [ x₂ ] = [</span><span class="val"> 16.0 </span><span class="dim">]</span><br>
-        <span class="dim">[ </span><span class="val"> 1.0 &nbsp; 2.0 &nbsp; 6.0 </span><span class="dim">] [ x₃ ]   [</span><span class="val"> 19.0 </span><span class="dim">]</span><br><br>
-        <span class="dim">Solución exacta: x₁ = 1.0, x₂ = 2.0, x₃ = 3.0</span>
+        <span class="dim">A (estrés) :</span><br><br>
+        <span class="dim">[ </span><span class="val"> 400.0 &nbsp; 200.0 &nbsp; 150.0 </span><span class="dim">] [ x₁ ]   [</span><span class="val"> 2050.0 </span><span class="dim">]</span><br>
+        <span class="dim">[ </span><span class="val"> 150.0 &nbsp; 500.0 &nbsp; 250.0 </span><span class="dim">] [ x₂ ] = [</span><span class="val"> 2200.0 </span><span class="dim">]</span><br>
+        <span class="dim">[ </span><span class="val"> 150.0 &nbsp; 250.0 &nbsp; 600.0 </span><span class="dim">] [ x₃ ]   [</span><span class="val"> 2750.0 </span><span class="dim">]</span><br><br>
+        <span class="dim">Solución exacta: x₁ = 3.0, x₂ = 2.0, x₃ = 3.0</span>
       </div>
       <p class="text2" style="margin-top:1rem;font-size:13px">
-        Interpretación: El sobreviviente se encuentra a <span class="highlight3">1m al Este, 2m al Norte, 3m de altitud</span>
-        respecto al punto de referencia del dron. Todos los métodos iterativos convergen rápidamente.
+        Los coeficientes grandes representan la alta atenuación en pendientes extremas. Jacobi sufre enormemente 
+        por la débil dominancia diagonal, haciendo que métodos acelerados como SOR sean indispensables.
       </p>
     </div>
   </div>
@@ -138,16 +138,17 @@
         Los coeficientes de atenuación varían en órdenes de magnitud. Sistema bien condicionado
         pero con coeficientes de gran magnitud que estresan la precisión numérica.
       </div>
-      <div class="matrix-display">
-        <span class="dim">A (estrés) — κ(A) ≈ 128.5 :</span><br><br>
-        <span class="dim">[ </span><span class="val"> 400.0 &nbsp; 10.0 &nbsp;&nbsp; 5.0 &nbsp; </span><span class="dim">] [ x₁ ]   [</span><span class="val">  1230.0 </span><span class="dim">]</span><br>
-        <span class="dim">[ </span><span class="val"> &nbsp;10.0 &nbsp; 500.0 &nbsp; 20.0 &nbsp; </span><span class="dim">] [ x₂ ] = [</span><span class="val"> &nbsp;1050.0 </span><span class="dim">]</span><br>
-        <span class="dim">[ </span><span class="val"> &nbsp;&nbsp;5.0 &nbsp; &nbsp;20.0 &nbsp; 300.0 </span><span class="dim">] [ x₃ ]   [</span><span class="val"> &nbsp;&nbsp;935.0 </span><span class="dim">]</span><br><br>
-        <span class="dim">Solución exacta: x₁ = 3.0, x₂ = 2.0, x₃ = 3.0</span>
+      <<div class="matrix-display">
+        <span class="dim">A (mal condicionado / Simétrica Definida Positiva) — κ(A) ≈ 2.6×10⁴ :</span><br><br>
+        <span class="dim">[ </span><span class="val"> 1.000 &nbsp; 1.000 &nbsp; 1.000 </span><span class="dim">] [ x₁ ]   [</span><span class="val"> &nbsp;6.000 </span><span class="dim">]</span><br>
+        <span class="dim">[ </span><span class="val"> 1.000 &nbsp; 2.000 &nbsp; 2.000 </span><span class="dim">] [ x₂ ] = [</span><span class="val"> 11.000 </span><span class="dim">]</span><br>
+        <span class="dim">[ </span><span class="val"> 1.000 &nbsp; 2.000 &nbsp; 2.001 </span><span class="dim">] [ x₃ ]   [</span><span class="val"> 11.003 </span><span class="dim">]</span><br><br>
+        <span class="dim">La lectura 3 ≈ lectura 2 + perturbación ε. Sistema casi singular.</span>
       </div>
       <p class="text2" style="margin-top:1rem;font-size:13px">
-        Los coeficientes grandes (400, 500) representan la alta atenuación diferencial en pendientes
-        extremas. Los métodos iterativos necesitan más iteraciones. Jacobi puede oscilar.
+        Al tomar dos lecturas desde casi el mismo punto, el sistema pierde dominancia diagonal estricta. 
+        Métodos como Jacobi divergen irremediablemente. Al asegurar que la matriz sea Simétrica Definida Positiva (SDP), 
+        permitimos que el <span class="highlight3">Gradiente Conjugado</span> aproveche la topología del valle para converger.
       </p>
     </div>
   </div>

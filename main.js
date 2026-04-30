@@ -94,25 +94,25 @@ document.addEventListener('DOMContentLoaded', buildConvChart);
 const scenes3d = {
   ideal: {
     planes: [
-      { normal: [4,1,1], d: 7,  color: 0x378ADD, opacity: 0.35 },
-      { normal: [1,5,2], d: 16, color: 0xff6b35, opacity: 0.35 },
-      { normal: [1,2,6], d: 19, color: 0x00ff9d, opacity: 0.35 }
+      { normal: [4,1,1], d: 9,  color: 0x378ADD, opacity: 0.35 },
+      { normal: [1,5,2], d: 17, color: 0xff6b35, opacity: 0.35 },
+      { normal: [1,2,6], d: 23, color: 0x00ff9d, opacity: 0.35 }
     ],
     solution: [1, 2, 3]
   },
   stress: {
     planes: [
-      { normal: [400,10,5],   d: 1230, color: 0x378ADD, opacity: 0.35 },
-      { normal: [10,500,20],  d: 1050, color: 0xff6b35, opacity: 0.35 },
-      { normal: [5,20,300],   d: 935,  color: 0x00ff9d, opacity: 0.35 }
+      { normal: [400,200,150], d: 2050, color: 0x378ADD, opacity: 0.35 },
+      { normal: [150,500,250], d: 2200, color: 0xff6b35, opacity: 0.35 },
+      { normal: [150,250,600], d: 2750, color: 0x00ff9d, opacity: 0.35 }
     ],
     solution: [3, 2, 3]
   },
   malc: {
     planes: [
-      { normal: [4,1,1],             d: 7,      color: 0x378ADD, opacity: 0.35 },
-      { normal: [1,5,2],             d: 16.00,  color: 0xff6b35, opacity: 0.35 }, // ¡Aquí estaba el bug crítico (16,00)!
-      { normal: [1.001,5.001,2.001], d: 16.01,  color: 0x00ff9d, opacity: 0.45 }
+      { normal: [1,1,1],       d: 6,      color: 0x378ADD, opacity: 0.35 },
+      { normal: [1,2,2],       d: 11,     color: 0xff6b35, opacity: 0.35 },
+      { normal: [1,2,2.001],   d: 11.003, color: 0x00ff9d, opacity: 0.45 }
     ],
     solution: [1, 2, 3]
   }
@@ -254,11 +254,12 @@ window.addEventListener('resize', () => {
 ───────────────────────────── */
 
 // Carga rápida de los escenarios de prueba
+// Carga rápida de los escenarios de prueba
 function cargarDatosPrueba(tipo) {
   const data = {
-    ideal: { A:[[4,1,1],[1,5,2],[1,2,6]], b:[7,16,19], w:1.1 },
-    stress: { A:[[400,10,5],[10,500,20],[5,20,300]], b:[1230,1050,935], w:1.15 },
-    malc: { A:[[4,1,1],[1,5,2],[1.001,5.001,2.001]], b:[7,16,16.01], w:0.5 }
+    ideal: { A:[[4,1,1],[1,5,2],[1,2,6]], b:[9,17,23], w:1.1 },
+    stress: { A:[[400,200,150],[150,500,250],[150,250,600]], b:[2050,2200,2750], w:1.25 },
+    malc: { A:[[1,1,1],[1,2,2],[1,2,2.001]], b:[6,11,11.003], w:0.5 }
   };
   let s = data[tipo];
   document.getElementById('a00').value = s.A[0][0]; document.getElementById('a01').value = s.A[0][1]; document.getElementById('a02').value = s.A[0][2];
