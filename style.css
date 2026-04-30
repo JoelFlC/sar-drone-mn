@@ -362,3 +362,69 @@ code { font-family: var(--mono); font-size: 12px; background: var(--surface2); p
 .btn-ejecutar:hover { background: #0099db; }
 .btn-ejecutar:active { transform: scale(0.98); }
 .fila-ganadora { background: rgba(46,213,115,.1); border-left: 3px solid var(--ok); }
+
+
+/* ═══════════════════════════════════════════ */
+/* ─── DISEÑO RESPONSIVO (MÓVILES Y TABLETS) ─── */
+/* ═══════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+  /* 1. Ajuste del Menú de Navegación */
+  nav {
+    flex-direction: column;
+    height: auto;
+    padding: 0.5rem 1rem 0;
+    gap: 0.5rem;
+  }
+  .nav-logo {
+    margin-top: 0.5rem;
+  }
+  .nav-links {
+    width: 100%;
+    overflow-x: auto; /* Permite deslizar el menú horizontalmente */
+    justify-content: flex-start;
+    padding-bottom: 5px;
+  }
+  .nav-links a {
+    white-space: nowrap; /* Evita que el texto de los botones se corte en dos líneas */
+    height: 40px;
+    padding: 0 10px;
+  }
+
+  /* 2. Ajuste de Márgenes y Títulos Generales */
+  #hero {
+    padding: 7rem 1rem 3rem;
+  }
+  section {
+    padding: 3rem 1rem;
+  }
+  h1.hero-title {
+    font-size: 2.2rem; /* Reduce un poco el título principal */
+  }
+
+  /* 3. Ajuste del Simulador Interactivo (Sección 5) */
+  .input-container {
+    flex-direction: column; /* Apila la Matriz A arriba y el Vector b abajo */
+    align-items: stretch;
+    gap: 15px;
+  }
+  .grid-1x3 {
+    width: 100%;
+    grid-template-columns: repeat(3, 1fr); /* Transforma la columna b en una fila para ahorrar espacio */
+  }
+  
+  /* 4. Ajuste de los Gráficos 3D y Tablas */
+  #canvas3d, #canvas3d-dyn {
+    height: 300px; /* Reduce la altura del canvas para que quepa en pantalla */
+  }
+  .canvas-controls {
+    justify-content: center;
+  }
+  .card {
+    padding: 1rem; /* Reduce el relleno interno de las tarjetas */
+  }
+  .matrix-display {
+    padding: 1rem;
+    font-size: 12px; /* Letra ligeramente más pequeña para evitar scroll excesivo */
+  }
+}
