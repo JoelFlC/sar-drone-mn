@@ -89,7 +89,7 @@ function updateConvChart(id, btn) {
 document.addEventListener('DOMContentLoaded', buildConvChart);
 
 /* ─────────────────────────────
-   THREE.JS 3D PLANES
+  THREE.JS 3D PLANES
 ───────────────────────────── */
 const scenes3d = {
   ideal: {
@@ -253,7 +253,6 @@ window.addEventListener('resize', () => {
    MOTOR MATEMÁTICO EN VIVO
 ───────────────────────────── */
 
-// Carga rápida de los escenarios de prueba
 // Carga rápida de los escenarios de prueba
 function cargarDatosPrueba(tipo) {
   const data = {
